@@ -1,0 +1,28 @@
+{
+  "manifest_version": 3,
+  "name": "提示词侧边条",
+  "version": "0.2.1",
+  "description": "一个贴边悬停展开的提示词模板侧边条。",
+  "permissions": ["storage", "clipboardWrite", "scripting", "tabs"],
+  "host_permissions": ["<all_urls>"],
+  "background": {
+    "service_worker": "src/background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["src/content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "src/sidebar.css",
+        "assets/fonts/AlibabaPuHuiTi-Regular.ttf",
+        "assets/fonts/AlibabaPuHuiTi-Medium.ttf"
+      ],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}
