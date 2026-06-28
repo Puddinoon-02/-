@@ -1,0 +1,43 @@
+name: Publish latest release
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Package extension
+        run: |
+          mkdir -p release-package
+          cp manifest.json README.md release-package/
+          cp -r src assets release-package/
+          cd release-package
+          zip -r ../prompt-sidebar-latest.zip .
+
+      - name: Publish latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -f latest "$GITHUB_SHA"
+          git push origin refs/tags/latest --force
+
+          notes="Auto-generated extension package for commit $GITHUB_SHA."
+          if gh release view latest >/dev/null 2>&1; then
+            gh release edit latest --title "Latest backup" --notes "$notes"
+          else
+            gh release create latest --title "Latest backup" --notes "$notes"
+          fi
+
+          gh release upload latest prompt-sidebar-latest.zip --clobber
