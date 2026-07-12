@@ -18,26 +18,40 @@ jobs:
 
       - name: Package extension
         run: |
+          version="$(jq -r '.version' manifest.json)"
           mkdir -p release-package
           cp manifest.json README.md release-package/
           cp -r src assets release-package/
           cd release-package
-          zip -r ../prompt-sidebar-latest.zip .
+          zip -r "../Prompt-Sidebar-v${version}.zip" .
 
       - name: Publish latest release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          version="$(jq -r '.version' manifest.json)"
+          tag="v${version}"
+          title="提示词侧边条 v${version}"
+          asset="Prompt-Sidebar-v${version}.zip"
+          notes_file="release-notes-v${version}.md"
+
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git tag -f latest "$GITHUB_SHA"
-          git push origin refs/tags/latest --force
+          git tag -f "$tag" "$GITHUB_SHA"
+          git push origin "refs/tags/${tag}" --force
 
-          notes="Auto-generated extension package for commit $GITHUB_SHA."
-          if gh release view latest >/dev/null 2>&1; then
-            gh release edit latest --title "Latest backup" --notes "$notes"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            if [ -f "$notes_file" ]; then
+              gh release edit "$tag" --title "$title" --notes-file "$notes_file" --latest
+            else
+              gh release edit "$tag" --title "$title" --notes "可加载的浏览器扩展备份，对应提交 $GITHUB_SHA。" --latest
+            fi
           else
-            gh release create latest --title "Latest backup" --notes "$notes"
+            if [ -f "$notes_file" ]; then
+              gh release create "$tag" --title "$title" --notes-file "$notes_file" --latest
+            else
+              gh release create "$tag" --title "$title" --notes "可加载的浏览器扩展备份，对应提交 $GITHUB_SHA。" --latest
+            fi
           fi
 
-          gh release upload latest prompt-sidebar-latest.zip --clobber
+          gh release upload "$tag" "$asset" --clobber

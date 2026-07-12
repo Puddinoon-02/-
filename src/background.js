@@ -1,4 +1,8 @@
-const CONTENT_SCRIPT = "src/content.js";
+const CONTENT_SCRIPT_FILES = [
+  "src/vendor/gsap/gsap.min.js",
+  "src/vendor/gsap/Flip.min.js",
+  "src/content.js"
+];
 const ALLOWED_PAGE = /^(https?|file):/i;
 
 chrome.runtime.onInstalled.addListener(scheduleInjection);
@@ -25,7 +29,7 @@ async function injectIntoTab(tabId, url) {
   try {
     await chrome.scripting.executeScript({
       target: { tabId },
-      files: [CONTENT_SCRIPT]
+      files: CONTENT_SCRIPT_FILES
     });
   } catch {
     // Some pages disallow extension scripts. The declared content script still
